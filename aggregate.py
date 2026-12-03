@@ -148,3 +148,70 @@ print(f"Average order revenue: ${top_category['revenue']:,.2f}")
 # $1,088.36, making it the highest-value product category per order.
 # Management could use this information to guide marketing and
 # inventory decisions, although revenue does not indicate profitability.
+# ==========================================
+# Exercise 6: Multiple Aggregations
+# Business Question: Which region has the most
+# orders and the highest average order value?
+# ==========================================
+
+region_summary = df.groupby("region").agg(
+    total_revenue=("revenue", "sum"),
+    order_count=("order_id", "count")
+).reset_index()
+
+region_summary["average_order_value"] = (
+    region_summary["total_revenue"] / region_summary["order_count"]
+)
+
+print("\nExercise 6: Multiple Aggregations")
+print(region_summary.round(2).to_string(index=False))
+
+most_orders = region_summary.loc[
+    region_summary["order_count"].idxmax()
+]
+
+highest_aov = region_summary.loc[
+    region_summary["average_order_value"].idxmax()
+]
+
+print(f"\nRegion with most orders: {most_orders['region']}")
+print(f"Number of orders: {most_orders['order_count']}")
+
+print(f"Region with highest average order value: {highest_aov['region']}")
+print(f"Average order value: ${highest_aov['average_order_value']:,.2f}")
+# The South region had the most orders with 1,465 orders.
+# The North region had the highest average order value at $459.07.
+# Although South generated the most total revenue, North generated
+# more revenue per order on average.
+# ==========================================
+# SELF-ASSESSMENT AND REFLECTION
+# ==========================================
+
+# Question 1:
+# I believe the four charts communicate their key findings
+# through clear titles, appropriate chart types, and labeled axes.
+# Adding dollar amounts directly to the bars and highlighting
+# the peak month could make the findings even easier to identify
+# within ten seconds.
+
+# Question 2:
+# Q1: The South region generated $610,185.68 in revenue,
+# approximately 28.56% above the average regional revenue.
+
+# Q2: December generated $200,429.03 in revenue,
+# which was 25.88% above the average monthly revenue
+# of $159,227.95.
+
+# Q3: The mean order value was $412.76, while the median
+# was $145.00. The mean was approximately 184.66% higher
+# than the median, demonstrating a strongly right-skewed
+# distribution influenced by unusually large orders.
+
+# Question 3:
+# The most challenging part of this lab was setting up
+# Matplotlib and Seaborn and understanding how to select
+# the appropriate chart for each business question.
+# This lab helped me understand how to aggregate data,
+# visualize financial information, and interpret results
+# in a way that supports business decision-making.
+# These skills will help me complete my capstone project.
