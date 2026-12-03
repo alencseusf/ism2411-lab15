@@ -20,8 +20,12 @@ print("\nQ1: Revenue by Region")
 print(region_revenue)
 
 plt.figure(figsize=(10, 6))
-plt.bar(region_revenue["region"], region_revenue["revenue"],
-        color="steelblue")
+# Exercise 5: Seaborn Version
+# Seaborn provides a cleaner appearance with automatic category
+# handling and allows us to reference DataFrame columns directly.
+
+sns.barplot(data=region_revenue, x="region", y="revenue",
+            color="steelblue", errorbar=None)
 
 plt.title("Total Revenue by Region")
 plt.xlabel("Region")
@@ -77,3 +81,70 @@ print(f"Average monthly revenue: ${average_monthly:,.2f}")
 print(f"Percentage above average: {percent_above:.2f}%")
 # December generated the highest monthly revenue at $200,429.03,
 # which was 25.88% above the average monthly revenue of $159,227.95.
+# ==========================================
+# Q3: Order Size Distribution
+# Business Question: What is the typical
+# order value, and how are orders distributed?
+# ==========================================
+
+mean_order = df["revenue"].mean()
+median_order = df["revenue"].median()
+skewness = df["revenue"].skew()
+
+plt.figure(figsize=(10, 6))
+plt.hist(df["revenue"], bins=20,
+         color="steelblue", edgecolor="black")
+
+plt.title("Order Size Distribution")
+plt.xlabel("Order Revenue ($)")
+plt.ylabel("Number of Orders")
+plt.tight_layout()
+
+plt.savefig("charts/q3_order_distribution.png")
+plt.close()
+
+print("\nQ3: Order Size Distribution")
+print(f"Mean order size: ${mean_order:,.2f}")
+print(f"Median order size: ${median_order:,.2f}")
+print(f"Skewness: {skewness:.2f}")
+# The distribution is strongly right-skewed, with a mean of $412.76
+# and a median of $145.00, making the median a better measure of
+# typical order size because unusually large orders inflate the mean.
+# ==========================================
+# Q4: Average Order Revenue by Product Category
+# Business Question: Which product category
+# generates the highest average revenue per order?
+# ==========================================
+
+category_revenue = df.groupby("product_category")["revenue"].mean().reset_index()
+category_revenue = category_revenue.sort_values("revenue", ascending=False)
+
+# A horizontal bar chart makes it easy to compare average
+# order revenue across product categories and rank their performance.
+
+plt.figure(figsize=(10, 6))
+
+plt.barh(category_revenue["product_category"],
+         category_revenue["revenue"],
+         color="seagreen")
+
+plt.gca().invert_yaxis()
+plt.title("Average Order Revenue by Product Category")
+plt.xlabel("Average Order Revenue ($)")
+plt.ylabel("Product Category")
+plt.tight_layout()
+
+plt.savefig("charts/q4_custom.png")
+plt.close()
+
+print("\nQ4: Average Order Revenue by Product Category")
+print(category_revenue)
+
+top_category = category_revenue.iloc[0]
+
+print(f"Top product category: {top_category['product_category']}")
+print(f"Average order revenue: ${top_category['revenue']:,.2f}")
+# Electronics generated the highest average order revenue at
+# $1,088.36, making it the highest-value product category per order.
+# Management could use this information to guide marketing and
+# inventory decisions, although revenue does not indicate profitability.
